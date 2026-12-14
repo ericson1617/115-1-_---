@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>打洞模擬器・課堂版</title>
+<style>
+:root{
+  --blue:#2f75b5;--blue-d:#245f97;--ink:#203040;--muted:#5b6872;--line:#dce9f3;
+  --paper:#fffdf5;--grid:#c9d6df;--gold:#f4b183;--green:#2f8f5b;--red:#d34b4b;
+  --bg:#f5f9fc;--card:#ffffff;--target:#5aa9e6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#245f97,#3887c7);color:#fff;padding:14px 20px;box-shadow:0 2px 8px #0002}
+header .head{max-width:1240px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(21px,2.6vw,30px)}
+.rule{display:flex;align-items:center;gap:8px;background:#ffffff22;border:1px solid #ffffff66;border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px}
+.rule b{background:#ffd76a;color:#5a3d00;border-radius:999px;padding:2px 9px}
+.wrap{max-width:1240px;margin:16px auto;padding:0 16px;display:grid;grid-template-columns:360px 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 18px #244b6a12}
+h2{margin:0 0 8px;font-size:19px}
+.small{font-size:14px;color:var(--muted);line-height:1.6}
+.subhead{font-weight:800;margin:14px 0 8px;color:#315d80;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button,select,input{font:inherit}
+button{border:1px solid #9ec3df;background:#eff8ff;color:#174e78;padding:9px 10px;border-radius:11px;cursor:pointer;min-height:42px;transition:.15s}
+button:hover:not(:disabled){background:#deeffd;transform:translateY(-1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.diag{background:#fff8e9;border-color:#e6bd78;color:#765013}
+.adv{background:#f4f0ff;border-color:#bfb0e6;color:#4d3a86}
+.ok{background:#e9f8ef;border-color:#91cba7;color:#1f6a3f;font-weight:800}
+.step{background:#fff3e6;border-color:#f0b47a;color:#8a4a10;font-weight:800}
+.danger{background:#fff0f0;border-color:#e5a2a2;color:#8c3838}
+.undo{background:#f5f1ff;border-color:#b9a9df;color:#5a438b}
+details{border:1px dashed #c9b9ef;border-radius:12px;padding:8px 10px;margin-top:12px;background:#fbf9ff}
+summary{cursor:pointer;font-weight:800;color:#4d3a86}
+.offsetRow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.offsetRow input{width:70px;padding:6px;border-radius:8px;border:1px solid #c9b9ef;text-align:center}
+select{width:100%;padding:9px;border-radius:11px;border:1px solid #9ec3df;background:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 4px}
+.stat{background:#f6f9fb;border-radius:11px;padding:8px 4px;text-align:center;border:1px solid #e5edf2;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:22px;color:var(--blue-d)}
+.stat.punch b{color:#c86a12}
+.history{background:#f7f7f7;border-radius:10px;padding:8px 10px;min-height:44px;line-height:1.7;font-size:14px}
+.history ol{margin:0;padding-left:20px}
+.stage{display:flex;flex-direction:column;align-items:center}
+.stageTitle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:14px;border-radius:999px;background:#edf6fd;padding:6px 12px;color:#32698f;font-weight:700}
+.badge.warn{background:#fff0e0;color:#a8530c}
+.badge.good{background:#e6f6ec;color:#1f6a3f}
+#svg{width:min(100%,640px);height:auto;display:block;touch-action:none;user-select:none;cursor:crosshair}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.predict{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-size:15px}
+.predict input{width:70px;padding:7px;border-radius:9px;border:1px solid #9ec3df;text-align:center;font-size:17px}
+.result{width:100%;margin-top:12px;border-top:1px dashed #cbd9e2;padding-top:10px;font-size:16px;line-height:1.7}
+.result .big{font-size:20px;font-weight:800}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#65727c;margin-top:6px}
+.lg{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px;vertical-align:-2px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-200%);opacity:0;background:#a8530c;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;font-size:17px;box-shadow:0 8px 24px #0003;transition:.3s;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s 2}
+footer{max-width:1240px;margin:0 auto 20px;padding:0 16px;color:#74828c;font-size:13px;text-align:center}
+@media(max-width:920px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="head">
+  <h1>線對稱打洞模擬器・課堂版</h1>
+  <div class="rule">遊戲規則：<b>只能打 1 次洞</b>，其他的洞要靠摺紙「複製」出來！</div>
+</div></header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>① 選關卡</h2>
+    <select id="challenge" onchange="setChallenge()">
+      <option value="0">自由練習（不顯示目標）</option>
+      <optgroup label="基礎">
+        <option value="1">基礎 1（第 1 關）・2 洞</option>
+        <option value="2">基礎 2（第 2 關）・4 洞</option>
+        <option value="5">基礎 3（第 5 關）・8 洞</option>
+      </optgroup>
+      <optgroup label="挑戰卡">
+        <option value="3">第 3 關・4 洞</option>
+        <option value="4">第 4 關・4 洞</option>
+        <option value="6">第 6 關・8 洞</option>
+        <option value="7">第 7 關・16 洞</option>
+        <option value="8">第 8 關・16 洞</option>
+        <option value="9">第 9 關・3 洞</option>
+        <option value="10">第 10 關・6 洞</option>
+        <option value="11">第 11 關・5 洞</option>
+        <option value="12">第 12 關・12 洞</option>
+      </optgroup>
+    </select>
+
+    <h2 style="margin-top:16px">② 摺紙</h2>
+    <div class="subhead">對半摺</div>
+    <div class="grid2">
+      <button onclick="basicFold('L2R')">→ 左半摺到右半</button>
+      <button onclick="basicFold('R2L')">← 右半摺到左半</button>
+      <button onclick="basicFold('T2B')">↓ 上半摺到下半</button>
+      <button onclick="basicFold('B2T')">↑ 下半摺到上半</button>
+    </div>
+    <div class="subhead">斜線摺（沿對角線）</div>
+    <div class="grid2">
+      <button class="diag" onclick="diagFold('UR2LL')">↙ 右上摺到左下</button>
+      <button class="diag" onclick="diagFold('LL2UR')">↗ 左下摺到右上</button>
+      <button class="diag" onclick="diagFold('UL2LR')">↘ 左上摺到右下</button>
+      <button class="diag" onclick="diagFold('LR2UL')">↖ 右下摺到左上</button>
+    </div>
+    <details>
+      <summary>進階摺法（挑戰卡會用到）</summary>
+      <div class="subhead">平移斜摺</div>
+      <div class="offsetRow">
+        <button class="adv" onclick="stepOffset(-1)" style="min-height:36px;padding:4px 12px">－</button>
+        <input id="offsetSteps" type="number" value="0" min="-7" max="7" step="1">
+        <button class="adv" onclick="stepOffset(1)" style="min-height:36px;padding:4px 12px">＋</button>
+        <span class="small">格</span>
+      </div>
+      <div class="grid2">
+        <button class="adv" onclick="offsetDiagFold('UR2LL')">↙ 右上摺到左下</button>
+        <button class="adv" onclick="offsetDiagFold('LL2UR')">↗ 左下摺到右上</button>
+        <button class="adv" onclick="offsetDiagFold('UL2LR')">↘ 左上摺到右下</button>
+        <button class="adv" onclick="offsetDiagFold('LR2UL')">↖ 右下摺到左上</button>
+      </div>
+      <div class="subhead">邊緣 1/4 向內摺</div>
+      <div class="grid2">
+        <button class="adv" onclick="stripFold('L')">→ 左側 1/4</button>
+        <button class="adv" onclick="stripFold('R')">← 右側 1/4</button>
+        <button class="adv" onclick="stripFold('T')">↓ 上側 1/4</button>
+        <button class="adv" onclick="stripFold('B')">↑ 下側 1/4</button>
+      </div>
+    </details>
+
+    <div class="stats">
+      <div class="stat"><span>已摺</span><b id="sFold">0</b>次</div>
+      <div class="stat punch"><span>已打洞</span><b id="sPunch">0/1</b>次</div>
+      <div class="stat"><span>打洞處</span><b id="sLayer">–</b>層</div>
+      <div class="stat"><span>展開</span><b id="sHole">–</b>洞</div>
+    </div>
+    <div class="subhead">摺紙紀錄</div>
+    <div id="history" class="history">尚未摺紙</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="undo" id="undoBtn" onclick="undo()">↶ 回上一步</button>
+      <button class="danger" onclick="resetAll()">重新開始</button>
+    </div>
+  </section>
+
+  <section class="card stage">
+    <div class="stageTitle">
+      <h2 style="margin:0">③ 打一個洞 → 展開看看</h2>
+      <span id="status" class="badge">先摺紙，再點紙上任一處打洞</span>
+    </div>
+    <label class="toggle"><input type="checkbox" id="showLayers" checked onchange="render()"> 用顏色深淺顯示紙張疊了幾層</label>
+    <svg id="svg" viewBox="0 0 520 520" aria-label="摺紙打洞區">
+      <rect x="60" y="60" width="400" height="400" fill="#eef3f6"/>
+      <g id="gridG"></g>
+      <g id="targetG"></g>
+      <g id="paperG"></g>
+      <g id="creaseG"></g>
+      <g id="animG"></g>
+      <g id="holeG"></g>
+      <g id="hoverG"></g>
+      <rect x="60" y="60" width="400" height="400" fill="none" stroke="#9fb3c1" stroke-width="1.5" stroke-dasharray="6 5" pointer-events="none"/>
+    </svg>
+    <div class="legend">
+      <span><i class="lg" style="background:#f1a23a"></i>打洞點</span>
+      <span><i class="lg" style="background:#222"></i>展開後的洞</span>
+      <span><i class="lg" style="background:#fff;border:2px dashed var(--target)"></i>目標洞</span>
+      <span><i class="lg" style="background:#e45454;border-radius:2px;height:4px;width:22px;vertical-align:3px"></i>這一步的摺痕（對稱軸）</span>
+    </div>
+    <div class="predict">打洞後先預測：展開會有 <input id="guess" type="number" min="0" max="64" placeholder="?"> 個洞</div>
+    <div class="toolbar">
+      <button class="step" id="stepBtn" onclick="stepUnfold()">一步一步展開</button>
+      <button class="ok" id="unfoldBtn" onclick="unfoldAll()">直接展開</button>
+      <button id="clearBtn" onclick="clearPunch()">清除打洞，重新打</button>
+    </div>
+    <div id="result" class="result small">紙疊了幾層，打一次洞就會出現幾個洞。試試看！</div>
+  </section>
+</main>
+<footer>藝數探索｜線對稱打洞模擬器・課堂版</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const ORG={x0:60,y0:60,x1:460,y1:460};
+const ID=[1,0,0,0,1,0];
+let layers, creases, history, undoStack, punch, holes, animating=false;
+let stepping=null; // {snaps, idx}
+let snapshots=[]; // layer states before each fold
+
+const targets={
+1:[[6,4],[4,6]],
+2:[[2,1],[5,1],[2,6],[5,6]],
+3:[[7,0],[5,2],[2,5],[0,7]],
+4:[[0,0],[7,0],[2,2],[5,2]],
+5:[[2,0],[5,0],[0,2],[7,2],[0,5],[7,5],[2,7],[5,7]],
+6:[[5,4],[6,4],[4,5],[7,5],[4,6],[7,6],[5,7],[6,7]],
+7:[[1,0],[2,0],[5,0],[6,0],[0,1],[7,1],[0,2],[7,2],[0,5],[7,5],[0,6],[7,6],[1,7],[2,7],[5,7],[6,7]],
+8:[[3,0],[4,0],[3,1],[4,1],[0,3],[1,3],[0,4],[1,4],[6,3],[7,3],[6,4],[7,4],[3,6],[4,6],[3,7],[4,7]],
+9:[[0,0],[2,2],[4,4]],
+10:[[0,0],[2,2],[5,2],[2,5],[5,5],[0,7]]
+};
+const freeTargets={
+11:[[113.75,110.00],[210.00,206.25],[310.00,206.25],[210.00,313.75],[310.00,313.75]],
+12:[[72.5,347.5],[147.5,347.5],[172.5,372.5],[197.5,222.5],[197.5,297.5],[222.5,197.5],[222.5,322.5],[247.5,447.5],[297.5,122.5],[297.5,397.5],[322.5,97.5],[322.5,422.5]]
+};
+function targetPts(n){
+  if(!n)return [];
+  if(freeTargets[n])return freeTargets[n];
+  return (targets[n]||[]).map(([c,r])=>[60+c*50+25,60+r*50+25]);
+}
+
+/* ---------- geometry ---------- */
+function bbox(){let xs=[],ys=[];layers.forEach(L=>L.poly.forEach(p=>{xs.push(p[0]);ys.push(p[1])}));return {xmin:Math.min(...xs),xmax:Math.max(...xs),ymin:Math.min(...ys),ymax:Math.max(...ys)}}
+function side(A,B,P){return (B[0]-A[0])*(P[1]-A[1])-(B[1]-A[1])*(P[0]-A[0])}
+function intersect(A,B,P,Q){let s1=side(A,B,P),s2=side(A,B,Q),t=s1/(s1-s2);return [P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]}
+function clip(poly,A,B,keepSign){let out=[];for(let i=0;i<poly.length;i++){let P=poly[i],Q=poly[(i+1)%poly.length],p=side(A,B,P)*keepSign>=-1e-7,q=side(A,B,Q)*keepSign>=-1e-7;if(p&&q)out.push(Q);else if(p&&!q)out.push(intersect(A,B,P,Q));else if(!p&&q){out.push(intersect(A,B,P,Q));out.push(Q)}}return dedupe(out)}
+function dedupe(poly){let o=[];poly.forEach(p=>{if(!o.length||Math.hypot(o.at(-1)[0]-p[0],o.at(-1)[1]-p[1])>.05)o.push(p)});if(o.length>2&&Math.hypot(o[0][0]-o.at(-1)[0],o[0][1]-o.at(-1)[1])<.05)o.pop();return o}
+function area(poly){let a=0;for(let i=0;i<poly.length;i++){let p=poly[i],q=poly[(i+1)%poly.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2}
+function reflect(P,A,B){let dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy,t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/l2;let H=[A[0]+t*dx,A[1]+t*dy];return [2*H[0]-P[0],2*H[1]-P[1]]}
+function reflMatrix(A,B){let o=reflect([0,0],A,B),ex=reflect([1,0],A,B),ey=reflect([0,1],A,B);return [ex[0]-o[0],ey[0]-o[0],o[0],ex[1]-o[1],ey[1]-o[1],o[1]]}
+function compose(M,N){return [M[0]*N[0]+M[1]*N[3],M[0]*N[1]+M[1]*N[4],M[0]*N[2]+M[1]*N[5]+M[2],M[3]*N[0]+M[4]*N[3],M[3]*N[1]+M[4]*N[4],M[3]*N[2]+M[4]*N[5]+M[5]]}
+function applyM(M,p){return [M[0]*p[0]+M[1]*p[1]+M[2],M[3]*p[0]+M[4]*p[1]+M[5]]}
+function invM(M){const [a,b,c,d,e,f]=M,det=a*e-b*d;return [e/det,-b/det,(b*f-c*e)/det,-d/det,a/det,(c*d-a*f)/det]}
+function onSeg(p,a,b,eps=1e-5){const [x,y]=p,[x1,y1]=a,[x2,y2]=b;const cr=(x-x1)*(y2-y1)-(y-y1)*(x2-x1);if(Math.abs(cr)>eps*Math.hypot(x2-x1,y2-y1)+1e-6)return false;return (x-x1)*(x-x2)+(y-y1)*(y-y2)<=eps}
+function inOrOn(p,poly){for(let i=0;i<poly.length;i++)if(onSeg(p,poly[i],poly[(i+1)%poly.length],1e-3))return true;let x=p[0],y=p[1],ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi+1e-12)+xi))ins=!ins}return ins}
+function unique(pts){let o=[];pts.forEach(p=>{if(p[0]<59||p[0]>461||p[1]<59||p[1]>461)return;if(!o.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1))o.push(p)});return o}
+function cloneLayers(ls){return ls.map(L=>({poly:L.poly.map(p=>p.slice()),M:L.M.slice()}))}
+function layersAt(p,ls=layers){return ls.filter(L=>inOrOn(p,L.poly))}
+
+/* ---------- state ---------- */
+function deepState(){return {layers:cloneLayers(layers),creases:creases.map(c=>({...c,A:c.A.slice(),B:c.B.slice()})),history:history.slice(),snapshots:snapshots.map(cloneLayers),punch:punch&&punch.slice(),holes:holes.map(p=>p.slice())}}
+function restore(s){layers=cloneLayers(s.layers);creases=s.creases.map(c=>({...c,A:c.A.slice(),B:c.B.slice()}));history=s.history.slice();snapshots=s.snapshots.map(cloneLayers);punch=s.punch&&s.punch.slice();holes=s.holes.map(p=>p.slice());stepping=null;render()}
+
+/* ---------- folding ---------- */
+function fold(A,B,moveSign,label){
+  if(animating)return;
+  if(punch){toast('已經打洞了！要再摺紙，請先按「清除打洞，重新打」');return}
+  if(stepping){stepping=null}
+  const snap=deepState(),R=reflMatrix(A,B),next=[],moving=[];
+  layers.forEach(L=>{
+    const keep=clip(L.poly,A,B,-moveSign),mov=clip(L.poly,A,B,moveSign);
+    if(keep.length>=3&&area(keep)>.2)next.push({poly:keep,M:L.M.slice()});
+    if(mov.length>=3&&area(mov)>.2){moving.push(mov);next.push({poly:mov.map(p=>reflect(p,A,B)),M:compose(L.M,R)})}
+  });
+  if(!moving.length){toast('這條摺線摺不到紙，換一條試試');return}
+  animateFold(moving,A,B,()=>{
+    undoStack.push(snap);
+    snapshots.push(cloneLayers(layers));
+    layers=next;holes=[];
+    creases.push({A:A.slice(),B:B.slice(),label});history.push(label);render();
+  });
+}
+function animateFold(pieces,A,B,done){
+  const g=document.getElementById('animG');animating=true;setStatus('正在對摺…');
+  const start=performance.now(),dur=650;
+  function frame(now){
+    const r=Math.min(1,(now-start)/dur),t=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2;g.innerHTML='';
+    g.insertAdjacentHTML('beforeend',lineSvg(A,B,'#e45454',3,'9 7'));
+    pieces.forEach(poly=>{const tg=poly.map(p=>reflect(p,A,B));const pts=poly.map((p,i)=>[p[0]+(tg[i][0]-p[0])*t,p[1]+(tg[i][1]-p[1])*t]);g.insertAdjacentHTML('beforeend',`<polygon points="${ps(pts)}" fill="#bfe0f8" stroke="#2f75b5" stroke-width="2" opacity=".75"/>`)});
+    if(r<1)requestAnimationFrame(frame);else{g.innerHTML='';animating=false;done()}
+  }
+  requestAnimationFrame(frame);
+}
+function basicFold(t){let b=bbox(),xm=(b.xmin+b.xmax)/2,ym=(b.ymin+b.ymax)/2;
+  if(t==='L2R')fold([xm,b.ymin-50],[xm,b.ymax+50],1,'→ 左半摺到右半');
+  if(t==='R2L')fold([xm,b.ymin-50],[xm,b.ymax+50],-1,'← 右半摺到左半');
+  if(t==='T2B')fold([b.xmin-50,ym],[b.xmax+50,ym],-1,'↓ 上半摺到下半');
+  if(t==='B2T')fold([b.xmin-50,ym],[b.xmax+50,ym],1,'↑ 下半摺到上半')}
+function diagFold(t){let b=bbox();
+  if(t==='UR2LL')fold([b.xmin,b.ymin],[b.xmax,b.ymax],-1,'↙ 右上摺到左下');
+  if(t==='LL2UR')fold([b.xmin,b.ymin],[b.xmax,b.ymax],1,'↗ 左下摺到右上');
+  if(t==='UL2LR')fold([b.xmax,b.ymin],[b.xmin,b.ymax],1,'↘ 左上摺到右下');
+  if(t==='LR2UL')fold([b.xmax,b.ymin],[b.xmin,b.ymax],-1,'↖ 右下摺到左上')}
+function stepOffset(d){const el=document.getElementById('offsetSteps');el.value=Math.max(-7,Math.min(7,(+el.value||0)+d))}
+function offsetDiagFold(t){
+  const off=Number(document.getElementById('offsetSteps').value)||0,step=off*50,pad=140;let A,B,s,label;
+  const tag='（平移 '+(off>0?'+':'')+off+' 格）';
+  if(t==='UR2LL'||t==='LL2UR'){const k=step;A=[ORG.x0-pad,ORG.x0-pad+k];B=[ORG.x1+pad,ORG.x1+pad+k];s=(t==='UR2LL')?-1:1;label=(t==='UR2LL'?'↙ 右上摺到左下':'↗ 左下摺到右上')+tag}
+  else{const k=(ORG.x0+ORG.x1)+step;A=[ORG.x0-pad,k-(ORG.x0-pad)];B=[ORG.x1+pad,k-(ORG.x1+pad)];s=(t==='UL2LR')?-1:1;label=(t==='UL2LR'?'↘ 左上摺到右下':'↖ 右下摺到左上')+tag}
+  fold(A,B,s,label);
+}
+function stripFold(sd){const f=.25;let b=bbox();
+  if(sd==='L'){let x=b.xmin+(b.xmax-b.xmin)*f;fold([x,b.ymin-60],[x,b.ymax+60],1,'→ 左側 1/4 向內摺')}
+  if(sd==='R'){let x=b.xmax-(b.xmax-b.xmin)*f;fold([x,b.ymin-60],[x,b.ymax+60],-1,'← 右側 1/4 向內摺')}
+  if(sd==='T'){let y=b.ymin+(b.ymax-b.ymin)*f;fold([b.xmin-60,y],[b.xmax+60,y],-1,'↓ 上側 1/4 向內摺')}
+  if(sd==='B'){let y=b.ymax-(b.ymax-b.ymin)*f;fold([b.xmin-60,y],[b.xmax+60,y],1,'↑ 下側 1/4 向內摺')}}
+
+/* ---------- punching & unfolding ---------- */
+function computeHoles(){const pts=[];layersAt(punch).forEach(L=>pts.push(applyM(L.M,punch)));return unique(pts)}
+function holesInState(ls,orig){
+  const out=[];ls.forEach(L=>{const inv=invM(L.M);orig.forEach(h=>{const q=applyM(inv,h);if(inOrOn(q,L.poly))out.push(q)})});
+  return unique(out);
+}
+function stepUnfold(){
+  if(animating)return;
+  if(!punch){toast('先在紙上打一個洞喔！');return}
+  const orig=computeHoles();
+  if(!stepping){stepping={idx:snapshots.length,orig};}
+  if(stepping.idx===0){finish(orig);return}
+  stepping.idx--;
+  render();
+  if(stepping.idx===0)finish(orig);
+  else setStatus('展開第 '+(snapshots.length-stepping.idx)+' 摺：洞跨過紅色摺痕「鏡射」出去',false);
+}
+function unfoldAll(){
+  if(animating)return;
+  if(!punch){toast('先在紙上打一個洞喔！');return}
+  const orig=computeHoles();stepping={idx:0,orig};render();finish(orig);
+}
+function finish(orig){
+  holes=orig;render();
+  const n=+document.getElementById('challenge').value,T=targetPts(n);
+  const g=document.getElementById('guess').value;
+  let msg=`<span class="big">展開後共有 ${orig.length} 個洞。</span>`;
+  if(g!=='')msg+=(+g===orig.length)?' 🎯 你的預測完全正確！':` 你預測 ${g} 個，差了 ${Math.abs(orig.length-g)} 個。`;
+  const L=layersAt(punch).length;
+  msg+=(L===orig.length)?`<br>打洞的地方疊了 <b>${L}</b> 層紙，所以 1 次打洞 → ${orig.length} 個洞。`:`<br>打洞的地方疊了 <b>${L}</b> 層紙，但洞打在摺痕上，有些層的洞展開後落在同一個位置，所以只有 ${orig.length} 個洞。`;
+  if(T.length){
+    const hit=T.filter(t=>orig.some(h=>Math.hypot(h[0]-t[0],h[1]-t[1])<6)).length;
+    const extra=orig.filter(h=>!T.some(t=>Math.hypot(h[0]-t[0],h[1]-t[1])<6)).length;
+    if(hit===T.length&&extra===0){msg+=`<br><span class="big" style="color:var(--green)">✔ 過關！摺 ${creases.length} 次、只打 1 次洞，完全符合目標。</span>`;setStatus('過關！',true)}
+    else{msg+=`<br>對到目標 ${hit}/${T.length} 個`+(extra?`，多出 ${extra} 個洞`:'')+'。想一想：哪一條摺線可以讓目標洞疊在一起？';setStatus('還差一點，再試試',false)}
+  }else setStatus('展開完成',false);
+  document.getElementById('result').innerHTML=msg;
+}
+function clearPunch(){if(animating)return;punch=null;holes=[];stepping=null;document.getElementById('result').innerHTML='已清除打洞點，可以重新打洞或繼續摺紙。';render()}
+function undo(){if(animating||!undoStack.length)return;restore(undoStack.pop());document.getElementById('result').innerHTML='已回到上一步。'}
+function resetAll(){layers=[{poly:[[60,60],[460,60],[460,460],[60,460]],M:ID.slice()}];creases=[];history=[];undoStack=[];snapshots=[];punch=null;holes=[];stepping=null;animating=false;document.getElementById('animG').innerHTML='';document.getElementById('guess').value='';document.getElementById('result').innerHTML='紙疊了幾層，打一次洞就會出現幾個洞。試試看！';render()}
+function setChallenge(){resetAll()}
+
+/* ---------- render ---------- */
+function ps(pts){return pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}
+function lineSvg(A,B,color,w,dash){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;const a=[A[0]-ux*800,A[1]-uy*800],b=[B[0]+ux*800,B[1]+uy*800];return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} clip-path="url(#sq)"/>`}
+function setStatus(t,good){const s=document.getElementById('status');s.textContent=t;s.className='badge'+(good===true?' good':good===false?' warn':'')}
+function render(){
+  const showL=document.getElementById('showLayers').checked;
+  const viewLayers=stepping?(stepping.idx<snapshots.length?snapshots[stepping.idx]:layers):layers;
+  // grid
+  const gg=document.getElementById('gridG');if(!gg.dataset.done){let s='<defs><clipPath id="sq"><rect x="60" y="60" width="400" height="400"/></clipPath></defs>';for(let i=1;i<8;i++){const v=60+i*50;s+=`<line x1="${v}" y1="60" x2="${v}" y2="460" stroke="#d6e0e7"/><line x1="60" y1="${v}" x2="460" y2="${v}" stroke="#d6e0e7"/>`}gg.innerHTML=s;gg.dataset.done=1}
+  // targets
+  const n=+document.getElementById('challenge').value;
+  document.getElementById('targetG').innerHTML=targetPts(n).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#e8f4ff" stroke="#5aa9e6" stroke-width="2.5" stroke-dasharray="4 3"/>`).join('');
+  // paper
+  let paper='';
+  viewLayers.forEach(L=>{paper+=`<polygon points="${ps(L.poly)}" fill="${showL?'rgba(244,177,131,.30)':'#fffdf5'}" stroke="#7d96a7" stroke-width="1.6"/>`});
+  if(!showL){paper=`<g opacity=".95">${paper}</g>`}
+  document.getElementById('paperG').innerHTML=paper;
+  // crease of current step
+  let cr='';
+  if(stepping&&stepping.idx<creases.length&&stepping.idx<snapshots.length){const c=creases[stepping.idx];cr=lineSvg(c.A,c.B,'#e45454',3.5,'10 7')}
+  document.getElementById('creaseG').innerHTML=cr;
+  // holes / punch
+  let hs='';
+  if(stepping){const pts=stepping.idx<snapshots.length?holesInState(snapshots[stepping.idx],stepping.orig):[punch];
+    if(stepping.idx===0&&holes.length)holes.forEach(p=>hs+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#222" stroke="#fff" stroke-width="2"/>`);
+    else pts.forEach(p=>hs+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#222" stroke="#fff" stroke-width="2"/>`);
+  }else if(punch){hs=`<circle cx="${punch[0]}" cy="${punch[1]}" r="10" fill="#f1a23a" stroke="#fff" stroke-width="3"/>`}
+  document.getElementById('holeG').innerHTML=hs;
+  // stats
+  document.getElementById('sFold').textContent=creases.length;
+  document.getElementById('sPunch').textContent=(punch?1:0)+'/1';
+  document.getElementById('sLayer').textContent=punch?layersAt(punch).length:'–';
+  document.getElementById('sHole').textContent=(stepping&&stepping.idx===0)?holes.length:'–';
+  document.getElementById('history').innerHTML=history.length?'<ol>'+history.map(h=>'<li>'+h+'</li>').join('')+'</ol>':'尚未摺紙';
+  document.getElementById('undoBtn').disabled=!undoStack.length;
+  if(!stepping&&!animating){setStatus(punch?'已打洞！先預測，再按「一步一步展開」':(creases.length?'可以繼續摺，或點紙上打洞':'先摺紙，再點紙上任一處打洞'))}
+}
+
+/* ---------- pointer ---------- */
+const svg=document.getElementById('svg');
+function svgPt(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const l=pt.matrixTransform(svg.getScreenCTM().inverse());return [l.x,l.y]}
+svg.addEventListener('pointermove',e=>{
+  const g=document.getElementById('hoverG');if(animating||punch||stepping){g.innerHTML='';return}
+  const p=svgPt(e),n=layersAt(p).length;
+  if(!n){g.innerHTML='';return}
+  const x=Math.min(p[0]+14,400),y=Math.max(p[1]-14,80);
+  g.innerHTML=`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="none" stroke="#f1a23a" stroke-width="2.5"/><rect x="${x}" y="${y-20}" rx="7" width="${n>9?82:74}" height="26" fill="#203040" opacity=".85"/><text x="${x+8}" y="${y-2}" fill="#fff" font-size="15" font-weight="700">疊了 ${n} 層</text>`;
+});
+svg.addEventListener('pointerleave',()=>{document.getElementById('hoverG').innerHTML=''});
+svg.addEventListener('pointerdown',e=>{
+  if(animating)return;
+  if(stepping){toast('已經展開了！要重來請按「清除打洞，重新打」');return}
+  const p=svgPt(e);
+  if(!layersAt(p).length){setStatus('請點在紙上',false);return}
+  if(punch){toast('只能打 1 次洞！其他的洞要靠摺紙複製出來');svg.classList.remove('shake');void svg.offsetWidth;svg.classList.add('shake');return}
+  punch=p;holes=[];document.getElementById('hoverG').innerHTML='';
+  document.getElementById('result').innerHTML=`打洞的地方疊了 <b>${layersAt(p).length}</b> 層紙。先在下方預測洞數，再按「一步一步展開」。`;
+  render();
+});
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+resetAll();
+</script>
+</body>
+</html>
