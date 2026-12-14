@@ -6,76 +6,126 @@
 <title>打洞模擬器・課堂版</title>
 <style>
 :root{
-  --blue:#2f75b5;--blue-d:#245f97;--ink:#203040;--muted:#5b6872;--line:#dce9f3;
-  --paper:#fffdf5;--grid:#c9d6df;--gold:#f4b183;--green:#2f8f5b;--red:#d34b4b;
-  --bg:#f5f9fc;--card:#ffffff;--target:#5aa9e6;
+  --navy:#173f66;--blue:#2f75b5;--blue-d:#245f97;--sky:#e8f3fc;--sky2:#d4e8f8;--ink:#1f3347;--muted:#5d6f80;--line:#d7e6f2;
+  --grid:#c9d6df;--green:#2f8f5b;--red:#d34b4b;--orange:#f08a24;--bg:#f2f7fc;--card:#ffffff;--target:#4c9fe0;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(135deg,#245f97,#3887c7);color:#fff;padding:14px 20px;box-shadow:0 2px 8px #0002}
-header .head{max-width:1240px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:clamp(21px,2.6vw,30px)}
-.rule{display:flex;align-items:center;gap:8px;background:#ffffff22;border:1px solid #ffffff66;border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px}
-.rule b{background:#ffd76a;color:#5a3d00;border-radius:999px;padding:2px 9px}
-.wrap{max-width:1240px;margin:16px auto;padding:0 16px;display:grid;grid-template-columns:360px 1fr;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 18px #244b6a12}
-h2{margin:0 0 8px;font-size:19px}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  background-image:radial-gradient(circle at 1px 1px,#dbe8f3 1px,transparent 0);background-size:22px 22px}
+header{background:linear-gradient(135deg,#173f66 0%,#245f97 55%,#3d8fd1 100%);color:#fff;padding:18px 22px 64px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:#ffffff10}
+header .head{max-width:1240px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
+.eyebrow{font-size:12.5px;letter-spacing:.22em;opacity:.85;font-weight:700}
+h1{margin:4px 0 4px;font-size:clamp(23px,3vw,34px);font-weight:800;letter-spacing:.02em}
+.sub{margin:0;font-size:14.5px;opacity:.9}
+.authorBadge{display:flex;align-items:center;gap:10px;border:1px solid #ffffff70;background:#ffffff1c;border-radius:999px;padding:5px 16px 5px 5px;font-weight:700;font-size:15px;backdrop-filter:blur(4px)}
+.authorBadge img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 8px #0003}
+.authorBadge small{display:block;font-size:11.5px;font-weight:400;opacity:.85}
+.steps{max-width:1240px;margin:-44px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr) 1.25fr;gap:12px;position:relative;z-index:2}
+.stepCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 6px 18px #173f6614;transition:.25s}
+.stepCard .num{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--blue-d);font-weight:800;font-size:18px;transition:.25s}
+.stepCard b{display:block;font-size:16px}.stepCard span{font-size:13px;color:var(--muted)}
+.stepCard.active{border-color:var(--blue);box-shadow:0 8px 22px #2f75b533;transform:translateY(-2px)}
+.stepCard.active .num{background:var(--blue);color:#fff}
+.stepCard.done .num{background:#e3f4ea;color:var(--green)}
+.ruleCard{background:linear-gradient(135deg,#fff7e6,#ffefd6);border:1.5px solid #f6c27a;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px #173f6614}
+.ruleCard .icon{font-size:28px}.ruleCard b{color:#b85a00;font-size:17px}.ruleCard div{font-size:13.5px;color:#6b4a1c;line-height:1.5}
+.wrap{max-width:1240px;margin:16px auto;padding:0 16px;display:grid;grid-template-columns:370px 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 20px #173f660f}
+h2{margin:0 0 10px;font-size:19px;color:var(--navy);display:flex;align-items:center;gap:8px}
+h2 .dot{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:inline-grid;place-items:center;font-size:15px}
 .small{font-size:14px;color:var(--muted);line-height:1.6}
-.subhead{font-weight:800;margin:14px 0 8px;color:#315d80;font-size:15px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.subhead{font-weight:800;margin:14px 0 8px;color:var(--blue-d);font-size:14.5px;display:flex;align-items:center;gap:6px}
+.subhead:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 button,select,input{font:inherit}
-button{border:1px solid #9ec3df;background:#eff8ff;color:#174e78;padding:9px 10px;border-radius:11px;cursor:pointer;min-height:42px;transition:.15s}
-button:hover:not(:disabled){background:#deeffd;transform:translateY(-1px)}
+button{border:1px solid #a9cbe6;background:#f1f8fe;color:#174e78;padding:9px 10px;border-radius:12px;cursor:pointer;min-height:44px;transition:.15s;font-size:15px}
+button:hover:not(:disabled){background:#e0effc;transform:translateY(-1px);box-shadow:0 3px 8px #2f75b522}
+button:active:not(:disabled){transform:translateY(0)}
 button:disabled{opacity:.4;cursor:not-allowed}
-.diag{background:#fff8e9;border-color:#e6bd78;color:#765013}
-.adv{background:#f4f0ff;border-color:#bfb0e6;color:#4d3a86}
-.ok{background:#e9f8ef;border-color:#91cba7;color:#1f6a3f;font-weight:800}
-.step{background:#fff3e6;border-color:#f0b47a;color:#8a4a10;font-weight:800}
-.danger{background:#fff0f0;border-color:#e5a2a2;color:#8c3838}
-.undo{background:#f5f1ff;border-color:#b9a9df;color:#5a438b}
-details{border:1px dashed #c9b9ef;border-radius:12px;padding:8px 10px;margin-top:12px;background:#fbf9ff}
-summary{cursor:pointer;font-weight:800;color:#4d3a86}
+.diag{background:#eaf7fb;border-color:#8fcbe0;color:#0f5f80}
+.diag:hover:not(:disabled){background:#d8f0f8!important}
+.adv{background:#eef1ff;border-color:#b0bbef;color:#33449c}
+.adv:hover:not(:disabled){background:#e0e5ff!important}
+.ok{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.ok:hover:not(:disabled){background:var(--blue-d)!important}
+.step{background:#fff3e3;border-color:#f3b778;color:#8a4a10;font-weight:800}
+.step:hover:not(:disabled){background:#ffe8cc!important}
+.danger{background:#fff2f2;border-color:#e9b0b0;color:#8c3838}
+.undo{background:#f3f6f9;border-color:#c9d5df;color:#3e5568}
+details{border:1px dashed #b0bbef;border-radius:14px;padding:9px 12px;margin-top:14px;background:#f8f9ff}
+summary{cursor:pointer;font-weight:800;color:#33449c}
 .offsetRow{display:flex;align-items:center;gap:8px;margin:8px 0}
-.offsetRow input{width:70px;padding:6px;border-radius:8px;border:1px solid #c9b9ef;text-align:center}
-select{width:100%;padding:9px;border-radius:11px;border:1px solid #9ec3df;background:#fff}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 4px}
-.stat{background:#f6f9fb;border-radius:11px;padding:8px 4px;text-align:center;border:1px solid #e5edf2;font-size:13px;color:var(--muted)}
-.stat b{display:block;font-size:22px;color:var(--blue-d)}
+.offsetRow input{width:70px;padding:6px;border-radius:9px;border:1px solid #b0bbef;text-align:center}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.levelGroup{font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:38px;padding:6px 11px;border-radius:999px;font-size:14px;background:#fff;border:1.5px solid #c5d9ea;color:#2b4a63}
+.chip small{color:#8a99a6;font-size:12px;margin-left:3px}
+.chip.basic{border-color:#9fd3b3;background:#f2fbf5;color:#1f6a3f}
+.chip.free{border-style:dashed}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px #2f75b544}
+.chip.on small{color:#dbeaf7}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.stat{background:linear-gradient(180deg,#f6fafd,#eef5fb);border-radius:13px;padding:9px 4px;text-align:center;border:1px solid #dfeaf3;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:24px;color:var(--blue-d);line-height:1.2}
 .stat.punch b{color:#c86a12}
-.history{background:#f7f7f7;border-radius:10px;padding:8px 10px;min-height:44px;line-height:1.7;font-size:14px}
+.history{background:#f6f9fc;border:1px solid #e3edf5;border-radius:12px;padding:8px 10px;min-height:44px;line-height:1.7;font-size:14px;color:#3c5163}
 .history ol{margin:0;padding-left:20px}
 .stage{display:flex;flex-direction:column;align-items:center}
-.stageTitle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.badge{font-size:14px;border-radius:999px;background:#edf6fd;padding:6px 12px;color:#32698f;font-weight:700}
+.stageTitle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.badge{font-size:14px;border-radius:999px;background:var(--sky);padding:7px 13px;color:#245f97;font-weight:700}
 .badge.warn{background:#fff0e0;color:#a8530c}
-.badge.good{background:#e6f6ec;color:#1f6a3f}
-#svg{width:min(100%,640px);height:auto;display:block;touch-action:none;user-select:none;cursor:crosshair}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
-.predict{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-size:15px}
-.predict input{width:70px;padding:7px;border-radius:9px;border:1px solid #9ec3df;text-align:center;font-size:17px}
-.result{width:100%;margin-top:12px;border-top:1px dashed #cbd9e2;padding-top:10px;font-size:16px;line-height:1.7}
+.badge.good{background:#e3f6ea;color:#1f6a3f}
+.goal{font-size:14px;color:var(--muted);margin-right:auto;margin-left:4px}
+.goal b{color:var(--blue-d);font-size:17px}
+.paperWrap{width:min(100%,640px);background:linear-gradient(180deg,#f7fbff,#eef5fb);border:1px solid #dbe8f3;border-radius:18px;padding:8px}
+#svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;cursor:crosshair}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.toolbar button{min-width:150px;font-size:16px}
+.predict{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;font-size:16px;background:var(--sky);border-radius:999px;padding:6px 16px}
+.predict input{width:72px;padding:6px;border-radius:10px;border:1.5px solid #9ec3df;text-align:center;font-size:18px;font-weight:800;color:var(--blue-d)}
+.result{width:100%;margin-top:14px;border-radius:14px;background:#f6f9fc;border:1px solid #e3edf5;padding:12px 16px;font-size:16px;line-height:1.75}
 .result .big{font-size:20px;font-weight:800}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#65727c;margin-top:6px}
+.result.win{background:linear-gradient(135deg,#e8f8ef,#f2fbf6);border-color:#9fd3b3;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#65727c;margin-top:10px;justify-content:center}
 .lg{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px;vertical-align:-2px}
-.toggle{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
-.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-200%);opacity:0;background:#a8530c;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;font-size:17px;box-shadow:0 8px 24px #0003;transition:.3s;z-index:9}
+.toggle{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-bottom:6px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-200%);opacity:0;background:#c0570a;color:#fff;padding:13px 22px;border-radius:14px;font-weight:800;font-size:17px;box-shadow:0 8px 24px #0003;transition:.3s;z-index:9}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .3s 2}
-footer{max-width:1240px;margin:0 auto 20px;padding:0 16px;color:#74828c;font-size:13px;text-align:center}
-@media(max-width:920px){.wrap{grid-template-columns:1fr}}
+.confetti{position:fixed;top:-20px;font-size:22px;pointer-events:none;z-index:8;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+footer{max-width:1240px;margin:6px auto 22px;padding:0 16px;color:#6d7e8c;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:9px}
+footer img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #fff;box-shadow:0 1px 4px #0002}
+@media(max-width:980px){.steps{grid-template-columns:1fr 1fr}.wrap{grid-template-columns:1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <header><div class="head">
-  <h1>線對稱打洞模擬器・課堂版</h1>
-  <div class="rule">遊戲規則：<b>只能打 1 次洞</b>，其他的洞要靠摺紙「複製」出來！</div>
+  <div>
+    <div class="eyebrow">藝數探索 · 線對稱</div>
+    <h1>線對稱打洞模擬器・課堂版</h1>
+    <p class="sub">摺一摺、打一個洞、展開看看：摺痕就是對稱軸！</p>
+  </div>
+  <div class="authorBadge"><img src="ericson-avatar.jpg" alt="徐丙忠老師的頭像"><span>徐丙忠老師<small>藝數探索課程設計</small></span></div>
 </div></header>
+<div class="steps">
+  <div class="stepCard" id="st1"><div class="num">1</div><div><b>選關卡</b><span>看淡藍色的目標洞</span></div></div>
+  <div class="stepCard" id="st2"><div class="num">2</div><div><b>摺紙</b><span>讓目標洞疊在一起</span></div></div>
+  <div class="stepCard" id="st3"><div class="num">3</div><div><b>打洞・展開</b><span>先預測，再展開檢查</span></div></div>
+  <div class="ruleCard"><div class="icon">✋</div><div><b>只能打 1 次洞！</b><br>其他的洞，都要靠摺紙「複製」出來。</div></div>
+</div>
 
 <main class="wrap">
   <section class="card">
-    <h2>① 選關卡</h2>
-    <select id="challenge" onchange="setChallenge()">
+    <h2><span class="dot">1</span>選關卡</h2>
+    <div id="chips"></div>
+    <select id="challenge" class="vh" onchange="setChallenge()" aria-hidden="true" tabindex="-1">
       <option value="0">自由練習（不顯示目標）</option>
       <optgroup label="基礎">
         <option value="1">基礎 1（第 1 關）・2 洞</option>
@@ -95,7 +145,7 @@ footer{max-width:1240px;margin:0 auto 20px;padding:0 16px;color:#74828c;font-siz
       </optgroup>
     </select>
 
-    <h2 style="margin-top:16px">② 摺紙</h2>
+    <h2 style="margin-top:18px"><span class="dot">2</span>摺紙</h2>
     <div class="subhead">對半摺</div>
     <div class="grid2">
       <button onclick="basicFold('L2R')">→ 左半摺到右半</button>
@@ -150,11 +200,11 @@ footer{max-width:1240px;margin:0 auto 20px;padding:0 16px;color:#74828c;font-siz
 
   <section class="card stage">
     <div class="stageTitle">
-      <h2 style="margin:0">③ 打一個洞 → 展開看看</h2>
+      <h2 style="margin:0"><span class="dot">3</span>打一個洞 → 展開看看</h2><span class="goal" id="goal"></span>
       <span id="status" class="badge">先摺紙，再點紙上任一處打洞</span>
     </div>
     <label class="toggle"><input type="checkbox" id="showLayers" checked onchange="render()"> 用顏色深淺顯示紙張疊了幾層</label>
-    <svg id="svg" viewBox="0 0 520 520" aria-label="摺紙打洞區">
+    <div class="paperWrap"><svg id="svg" viewBox="0 0 520 520" aria-label="摺紙打洞區">
       <rect x="60" y="60" width="400" height="400" fill="#eef3f6"/>
       <g id="gridG"></g>
       <g id="targetG"></g>
@@ -164,11 +214,12 @@ footer{max-width:1240px;margin:0 auto 20px;padding:0 16px;color:#74828c;font-siz
       <g id="holeG"></g>
       <g id="hoverG"></g>
       <rect x="60" y="60" width="400" height="400" fill="none" stroke="#9fb3c1" stroke-width="1.5" stroke-dasharray="6 5" pointer-events="none"/>
-    </svg>
+    </svg></div>
     <div class="legend">
       <span><i class="lg" style="background:#f1a23a"></i>打洞點</span>
       <span><i class="lg" style="background:#222"></i>展開後的洞</span>
       <span><i class="lg" style="background:#fff;border:2px dashed var(--target)"></i>目標洞</span>
+      <span><i class="lg" style="background:rgba(70,150,220,.45);border-radius:3px"></i>顏色越深＝疊越多層</span>
       <span><i class="lg" style="background:#e45454;border-radius:2px;height:4px;width:22px;vertical-align:3px"></i>這一步的摺痕（對稱軸）</span>
     </div>
     <div class="predict">打洞後先預測：展開會有 <input id="guess" type="number" min="0" max="64" placeholder="?"> 個洞</div>
@@ -180,7 +231,7 @@ footer{max-width:1240px;margin:0 auto 20px;padding:0 16px;color:#74828c;font-siz
     <div id="result" class="result small">紙疊了幾層，打一次洞就會出現幾個洞。試試看！</div>
   </section>
 </main>
-<footer>藝數探索｜線對稱打洞模擬器・課堂版</footer>
+<footer><img src="ericson-avatar.jpg" alt="">藝數探索｜線對稱打洞模擬器・課堂版｜設計：徐丙忠老師</footer>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -324,12 +375,12 @@ function finish(orig){
     if(hit===T.length&&extra===0){msg+=`<br><span class="big" style="color:var(--green)">✔ 過關！摺 ${creases.length} 次、只打 1 次洞，完全符合目標。</span>`;setStatus('過關！',true)}
     else{msg+=`<br>對到目標 ${hit}/${T.length} 個`+(extra?`，多出 ${extra} 個洞`:'')+'。想一想：哪一條摺線可以讓目標洞疊在一起？';setStatus('還差一點，再試試',false)}
   }else setStatus('展開完成',false);
-  document.getElementById('result').innerHTML=msg;
+  const R=document.getElementById('result');R.innerHTML=msg;R.className='result'+(msg.includes('✔ 過關')?' win':'');if(msg.includes('✔ 過關'))celebrate();
 }
 function clearPunch(){if(animating)return;punch=null;holes=[];stepping=null;document.getElementById('result').innerHTML='已清除打洞點，可以重新打洞或繼續摺紙。';render()}
 function undo(){if(animating||!undoStack.length)return;restore(undoStack.pop());document.getElementById('result').innerHTML='已回到上一步。'}
-function resetAll(){layers=[{poly:[[60,60],[460,60],[460,460],[60,460]],M:ID.slice()}];creases=[];history=[];undoStack=[];snapshots=[];punch=null;holes=[];stepping=null;animating=false;document.getElementById('animG').innerHTML='';document.getElementById('guess').value='';document.getElementById('result').innerHTML='紙疊了幾層，打一次洞就會出現幾個洞。試試看！';render()}
-function setChallenge(){resetAll()}
+function resetAll(){document.getElementById('result').className='result small';layers=[{poly:[[60,60],[460,60],[460,460],[60,460]],M:ID.slice()}];creases=[];history=[];undoStack=[];snapshots=[];punch=null;holes=[];stepping=null;animating=false;document.getElementById('animG').innerHTML='';document.getElementById('guess').value='';document.getElementById('result').innerHTML='紙疊了幾層，打一次洞就會出現幾個洞。試試看！';render()}
+function setChallenge(){resetAll();markChip()}
 
 /* ---------- render ---------- */
 function ps(pts){return pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}
@@ -345,12 +396,13 @@ function render(){
   document.getElementById('targetG').innerHTML=targetPts(n).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#e8f4ff" stroke="#5aa9e6" stroke-width="2.5" stroke-dasharray="4 3"/>`).join('');
   // paper
   let paper='';
-  viewLayers.forEach(L=>{paper+=`<polygon points="${ps(L.poly)}" fill="${showL?'rgba(244,177,131,.30)':'#fffdf5'}" stroke="#7d96a7" stroke-width="1.6"/>`});
+  viewLayers.forEach(L=>{paper+=`<polygon points="${ps(L.poly)}" fill="${showL?'rgba(70,150,220,.22)':'#fffdf5'}" stroke="#7d96a7" stroke-width="1.6"/>`});
   if(!showL){paper=`<g opacity=".95">${paper}</g>`}
   document.getElementById('paperG').innerHTML=paper;
   // crease of current step
   let cr='';
-  if(stepping&&stepping.idx<creases.length&&stepping.idx<snapshots.length){const c=creases[stepping.idx];cr=lineSvg(c.A,c.B,'#e45454',3.5,'10 7')}
+  if(stepping&&stepping.idx===0&&holes.length){cr='<g opacity=".45">'+creases.map(c=>lineSvg(c.A,c.B,'#e45454',2,'7 6')).join('')+'</g>'}
+  else if(stepping&&stepping.idx<creases.length&&stepping.idx<snapshots.length){const c=creases[stepping.idx];cr=lineSvg(c.A,c.B,'#e45454',3.5,'10 7')}
   document.getElementById('creaseG').innerHTML=cr;
   // holes / punch
   let hs='';
@@ -366,6 +418,7 @@ function render(){
   document.getElementById('sHole').textContent=(stepping&&stepping.idx===0)?holes.length:'–';
   document.getElementById('history').innerHTML=history.length?'<ol>'+history.map(h=>'<li>'+h+'</li>').join('')+'</ol>':'尚未摺紙';
   document.getElementById('undoBtn').disabled=!undoStack.length;
+  updateSteps();
   if(!stepping&&!animating){setStatus(punch?'已打洞！先預測，再按「一步一步展開」':(creases.length?'可以繼續摺，或點紙上打洞':'先摺紙，再點紙上任一處打洞'))}
 }
 
@@ -390,8 +443,24 @@ svg.addEventListener('pointerdown',e=>{
   document.getElementById('result').innerHTML=`打洞的地方疊了 <b>${layersAt(p).length}</b> 層紙。先在下方預測洞數，再按「一步一步展開」。`;
   render();
 });
+
+/* ---------- UI: level chips, steps, celebration ---------- */
+function buildChips(){
+  const sel=document.getElementById('challenge'),box=document.getElementById('chips');let h='';
+  const opt=o=>{const m=o.textContent.match(/^(.*?)・(\d+) 洞$/);const label=m?m[1]:o.textContent;return `<button class="chip ${o.closest('optgroup')?.label==='基礎'?'basic':''} ${o.value==='0'?'free':''}" data-v="${o.value}">${label}${m?`<small>${m[2]} 洞</small>`:''}</button>`};
+  h+='<div class="chips">'+opt(sel.querySelector('option[value="0"]')).replace('自由練習（不顯示目標）','✏️ 自由練習')+'</div>';
+  sel.querySelectorAll('optgroup').forEach(g=>{h+=`<div class="levelGroup">${g.label==='基礎'?'🌱 基礎（老師帶著做）':'🃏 挑戰卡'}</div><div class="chips">`+[...g.querySelectorAll('option')].map(opt).join('')+'</div>'});
+  box.innerHTML=h;
+  box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{sel.value=c.dataset.v;setChallenge();markChip()});
+  markChip();
+}
+function markChip(){const v=document.getElementById('challenge').value;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===v));
+  const n=+v,g=document.getElementById('goal');g.innerHTML=n?`目標：<b>${targetPts(n).length}</b> 個洞`:'自由練習'}
+function updateSteps(){const n=+document.getElementById('challenge').value;const s1=document.getElementById('st1'),s2=document.getElementById('st2'),s3=document.getElementById('st3');if(!s1)return;
+  const phase=punch?3:(creases.length?2:(n?2:1));[s1,s2,s3].forEach((el,i)=>{el.classList.toggle('active',i+1===phase);el.classList.toggle('done',i+1<phase)})}
+function celebrate(){const em=['🎉','✨','⭐','🎊','💙'];for(let i=0;i<26;i++){const d=document.createElement('div');d.className='confetti';d.textContent=em[i%em.length];d.style.left=Math.random()*100+'vw';d.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
-resetAll();
+resetAll();buildChips();
 </script>
 </body>
 </html>
