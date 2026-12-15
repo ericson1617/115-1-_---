@@ -180,7 +180,21 @@ footer{max-width:1240px;margin:0 auto 20px;padding:0 16px;color:#74828c;font-siz
     <div id="result" class="result small">紙疊了幾層，打一次洞就會出現幾個洞。試試看！</div>
   </section>
 </main>
-<footer>藝數探索｜線對稱打洞模擬器・課堂版</footer>
+<footer>藝數探索｜線對稱打洞模擬器・課堂版<span id="visits" hidden> ・ 已經有 <b id="visits-n"></b> 次瀏覽</span></footer>
+<script>
+// 瀏覽次數（只在 GitHub Pages 上計數；兩個免費計數服務都失敗就不顯示）
+(async () => {
+  if (!location.hostname.endsWith('github.io')) return;
+  const ns = 'ericson1617-115-1-classroom';
+  const urls = [`https://abacus.jasoncameron.dev/hit/${ns}/visits`, `https://api.counterapi.dev/v1/${ns}/visits/up`];
+  for (const u of urls) {
+    try {
+      const d = await (await fetch(u)).json(); const n = d.value ?? d.count;
+      if (Number.isFinite(n)) { document.getElementById('visits-n').textContent = n.toLocaleString(); document.getElementById('visits').hidden = false; return; }
+    } catch (e) {}
+  }
+})();
+</script>
 <div id="toast" class="toast"></div>
 
 <script>
