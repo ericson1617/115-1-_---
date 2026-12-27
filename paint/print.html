@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>整班模板列印｜鑲嵌畫室</title><link rel="icon" type="image/svg+xml" href="img/icon.svg"><link rel="stylesheet" href="style.css?v=1">
+<style>body{overflow:auto;padding:2.5rem 1.5rem}.sheet{max-width:48rem;margin:0 auto;background:#fff;border-radius:1.4rem;padding:2rem 2.2rem;display:flex;flex-direction:column;gap:1.1rem}h1{font-weight:400;font-size:2rem}ol{padding-left:1.4em;font-size:1.15rem}.act{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}ul{list-style:none;padding:0;columns:2;font-size:1.05rem}li.bad{color:#B3362D}</style></head>
+<body><div class="sheet"><h1>整班模板列印</h1><ol><li>選取全班交回來的作品卡圖片，可以一次選很多張。</li><li>選紙片大小，按「做成一份 PDF」。一人一頁 A4。</li><li>列印時選「實際大小」。</li></ol>
+<div class="act"><button type="button" class="btn main" id="pickB">選作品卡</button><span id="sz" class="act"><button type="button" class="chip" data-v="6">6 公分</button><button type="button" class="chip" data-v="7.5" aria-pressed="true">7.5 公分</button><button type="button" class="chip" data-v="9">9 公分</button></span><button type="button" class="btn" id="mk" disabled>做成一份 PDF</button></div>
+<p id="msg" class="note" aria-live="polite">圖片只在這台電腦上處理，不會上傳。</p><ul id="ls"></ul></div><input type="file" id="f" accept="image/*" multiple hidden>
+<script src="js/geom.js?v=1"></script><script src="js/draw.js?v=1"></script><script src="js/export.js?v=1"></script>
+<script>
+const $=(i)=>document.getElementById(i);let size=7.5,list=[];
+$('pickB').onclick=()=>$('f').click();
+document.querySelectorAll('#sz button').forEach((b)=>{b.onclick=()=>{size=+b.dataset.v;document.querySelectorAll('#sz button').forEach((q)=>q.setAttribute('aria-pressed',String(q===b)))}});
+$('f').onchange=async(e)=>{const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant',{numeric:true}));e.target.value='';list=[];$('ls').innerHTML='';$('mk').disabled=true;
+ for(const [i,f] of fs.entries()){$('msg').textContent=`讀取中 ${i+1} / ${fs.length}`;const S=await X.open(f).catch(()=>null),li=document.createElement('li');if(S){const p=f.name.replace(/\.[^.]+$/,'').split('_');list.push({S,who:S.who||{name:p.slice(0,3).join(' ')}});li.textContent=f.name}else{li.className='bad';li.textContent=f.name+'（讀不到）'}$('ls').append(li)}
+ $('msg').textContent=`讀到 ${list.length} 張，共 ${fs.length} 張。`;$('mk').disabled=!list.length};
+$('mk').onclick=()=>X.save(X.pdf(list.map((o)=>({...o,w:21,h:29.7,unit:size,single:1}))),'整班單片模板.pdf');
+</script></body></html>
