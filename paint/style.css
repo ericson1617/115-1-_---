@@ -104,3 +104,5 @@ canvas{display:block}
  .steps{margin:0;overflow-x:auto}.steps button{padding:0 .6rem}.pens{flex-wrap:wrap}.tip{white-space:normal;width:92%;text-align:center;font-size:1.1rem}.words p{font-size:1.35rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.saveBox{position:fixed;inset:0;z-index:8;background:rgba(36,55,58,.55);display:grid;place-items:center;padding:1rem}.saveBox>div{background:#fff;border-radius:1.3rem;padding:1rem;display:flex;flex-direction:column;gap:.9rem;width:min(40rem,94vw)}.saveBox img{width:100%;max-height:64vh;object-fit:contain;-webkit-touch-callout:default}.saveBox>div>div{display:flex;justify-content:center;gap:.8rem}

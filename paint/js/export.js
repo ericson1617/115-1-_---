@@ -120,8 +120,21 @@
   }
   async function save(blob, name) {
     const ios = /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (ios && navigator.canShare) { const f = new File([blob], name, { type: blob.type }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } } }
+    if (ios && navigator.canShare) { const f = new File([blob], name, { type: blob.type }); if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } return again(f, blob, name); } }
+    down(blob, name);
+  }
+  // iPad 有時要再點一次才肯打開儲存選單：把作品秀出來，按一下就能存
+  function again(f, blob, name) {
+    const u = URL.createObjectURL(blob), box = document.createElement('div'); box.className = 'saveBox'; const card = document.createElement('div'); box.append(card);
+    if (/^image/.test(blob.type)) { const im = new Image(); im.src = u; im.alt = '作品卡'; card.append(im); }
+    const row = document.createElement('div'), go = document.createElement('button'), no = document.createElement('button'); row.append(no, go); card.append(row);
+    go.type = no.type = 'button'; go.className = 'btn main'; go.textContent = '儲存'; no.className = 'btn'; no.textContent = '關閉';
+    const close = () => { box.remove(); URL.revokeObjectURL(u); }; no.onclick = close;
+    go.onclick = () => navigator.share({ files: [f] }).then(close, (e) => { if (e.name !== 'AbortError') { close(); down(blob, name); } });
+    document.body.append(box);
+  }
+  function down(blob, name) {
     const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
   }
-  root.X = { encode, decode, link, card, open, pdf, save, ZOOM };
+  root.X = { ready: () => lib('js/vendor/qrcode.js').catch(() => { delete libs['js/vendor/qrcode.js']; }), encode, decode, link, card, open, pdf, save, ZOOM };
 })(window);

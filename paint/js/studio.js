@@ -211,6 +211,7 @@
 
     // ---- 5 收作品 ----
     done() {
+      X.ready();
       const f = { stTitle: ['title', this.S], stCls: ['cls', this.who], stSeat: ['seat', this.who], stName: ['name', this.who] };
       Object.entries(f).forEach(([id, [k, o]]) => { el(id).value = o[k] || ''; el(id).oninput = (e) => { o[k] = e.target.value.trim(); if (k === 'title') { this.kept = true; this.changed(); } }; });
       const name = (t) => [this.who.cls, this.who.seat, this.who.name, this.S.title || '我的鑲嵌畫', t].filter(Boolean).join('_').replace(/[\\/:*?"<>|\s]+/g, '') ;

@@ -38,6 +38,7 @@
     if (!document.documentElement.requestFullscreen) { b.hidden = true; return; }
     b.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}));
   });
+  addEventListener('focusout', () => setTimeout(() => { if (!/INPUT/.test(document.activeElement.tagName)) scrollTo(0, 0); }, 60)); // 收起鍵盤後把畫面放回原位
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   // 用滑鼠時（投影）顯示點擊的位置
   addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; const r = document.createElement('i'); r.className = 'ring'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.append(r); setTimeout(() => r.remove(), 520); }, true);
