@@ -103,7 +103,7 @@
         const x = make('button', 'del', '刪除'); x.onclick = () => { if (x.dataset.sure) { store.put(store.all().filter((q) => q.id !== w.id)); if (this.id === w.id) { this.id = Date.now(); this.kept = false; this.hist = []; } wrap.remove(); } else { x.dataset.sure = 1; x.textContent = '確定刪除'; setTimeout(() => { delete x.dataset.sure; x.textContent = '刪除'; }, 2500); } };
         wrap.append(b, x); r3.append(wrap);
       });
-      const e = sec('大家的作品'), bar = make('div', 'group'), r4 = make('div', 'rules'); e.classList.add('all'); e.hidden = true; const again = make('button', 'chip', '更新'); bar.append(e.firstChild, again); e.append(bar, r4);
+      const e = sec('大家的作品'), bar = make('div', 'group'), r4 = make('div', 'rules'); e.classList.add('all'); e.hidden = true; box.insertBefore(e, d); const again = make('button', 'chip', '更新'); bar.append(e.firstChild, again); e.append(bar, r4);
       again.onclick = async () => { again.disabled = true; if (!await this.everyone(e, r4)) root.toast('現在讀不到作品，等一下再按一次。'); again.disabled = false; }; Gallery.flush().then(() => this.everyone(e, r4));
     }
 
