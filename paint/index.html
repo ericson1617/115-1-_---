@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://ericson1617.github.io/115-1-_---/paint/">
 <link rel="icon" type="image/svg+xml" href="img/icon.svg">
 <link rel="preload" href="fonts/huninn-site.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="home" class="view">
@@ -56,13 +56,14 @@
       <div class="row" id="stSize" role="group" aria-label="紙片大小"><button type="button" class="chip" data-v="6">6 公分</button><button type="button" class="chip" data-v="7.5">7.5 公分</button><button type="button" class="chip" data-v="9">9 公分</button></div>
       <div class="row"><button type="button" class="btn" data-pdf="k8">描線稿 8K</button><button type="button" class="btn" data-pdf="a4">描線稿 A4</button><button type="button" class="btn" data-pdf="one">單片模板</button></div>
       <p class="note">列印時選「實際大小」。</p>
-      <a class="btn line" href="https://tpedums-my.sharepoint.com/:f:/g/personal/ericson1617_ms_tp_edu_tw/IgAZlS06B8giRbhU18HhhVppASupRhd0_2a0W7JOU2BpSAk" target="_blank" rel="noopener noreferrer">繳交作品</a>
+      <a class="btn line" id="stSend" href="https://tpedums-my.sharepoint.com/:f:/g/personal/ericson1617_ms_tp_edu_tw/IgAZlS06B8giRbhU18HhhVppASupRhd0_2a0W7JOU2BpSAk" target="_blank" rel="noopener noreferrer">繳交作品</a>
+      <p class="note" id="stShare" hidden>按下後，作品也會出現在「大家的作品」，不會顯示班級、座號和姓名。</p>
     </aside>
   </div>
   <div class="tray" id="stNav"><button type="button" class="btn" id="stPrev">上一步</button><div class="tools" id="stTray"></div><button type="button" class="btn main" id="stNext">下一步</button></div>
   <input type="file" id="stFile" accept="image/*" hidden>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="js/geom.js?v=2"></script><script src="js/draw.js?v=2"></script><script src="js/export.js?v=2"></script><script src="js/lessons.js?v=2"></script><script src="js/studio.js?v=2"></script><script src="js/main.js?v=2"></script>
+<script src="js/config.js?v=3"></script><script src="js/geom.js?v=3"></script><script src="js/draw.js?v=3"></script><script src="js/export.js?v=3"></script><script src="js/lessons.js?v=3"></script><script src="js/studio.js?v=3"></script><script src="js/main.js?v=3"></script>
 </body>
 </html>

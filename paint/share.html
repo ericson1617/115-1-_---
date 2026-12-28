@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>放上大家的作品｜鑲嵌畫室</title><link rel="icon" type="image/svg+xml" href="img/icon.svg"><link rel="stylesheet" href="style.css?v=3">
+<style>body{overflow:auto;padding:2.5rem 1.5rem}.sheet{max-width:48rem;margin:0 auto;background:#fff;border-radius:1.4rem;padding:2rem 2.2rem;display:flex;flex-direction:column;gap:1.1rem}h1{font-weight:400;font-size:2rem}ol{padding-left:1.4em;font-size:1.15rem}.act{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}#ls{pointer-events:none}ul{list-style:none;padding:0;columns:2;font-size:1.05rem}li.bad{color:#B3362D}</style></head>
+<body><div class="sheet"><h1>放上大家的作品</h1><ol><li>選取交回來的作品卡圖片，可以一次選很多張。</li><li>按「放上去」。畫室裡「大家的作品」就會出現這些作品。</li></ol>
+<div class="act"><button type="button" class="btn main" id="pickB">選作品卡</button><button type="button" class="btn" id="go" disabled>放上去</button></div>
+<p id="msg" class="note" aria-live="polite">只會送出作品名稱和圖案，班級、座號、姓名不會送出。</p><div id="ls" class="rules"></div></div><input type="file" id="f" accept="image/*" multiple hidden>
+<script src="js/config.js?v=3"></script><script src="js/geom.js?v=3"></script><script src="js/draw.js?v=3"></script><script src="js/export.js?v=3"></script><script src="js/studio.js?v=3"></script>
+<script>
+const $=(i)=>document.getElementById(i);let list=[];
+const idOf=(s)=>{let a=5381,b=52711;for(const c of s){a=(a*33^c.charCodeAt(0))>>>0;b=(b*31^c.charCodeAt(0))>>>0}return 'c'+a.toString(36).padStart(7,'0')+b.toString(36).padStart(7,'0')}; // 同一張卡重選不會重複
+if(!window.GALLERY_API)$('msg').textContent='後台還沒有接上，現在只能預覽。';
+$('pickB').onclick=()=>$('f').click();
+$('f').onchange=async(e)=>{const fs=[...e.target.files];e.target.value='';list=[];$('ls').innerHTML='';$('go').disabled=true;let bad=[];
+ for(const [i,f] of fs.entries()){$('msg').textContent=`讀取中 ${i+1} / ${fs.length}`;const S=await X.open(f).catch(()=>null);if(!S){bad.push(f.name);continue}
+  const p=f.name.replace(/\.[^.]+$/,'').split('_'),w=S.who||{name:p[2],title:p[3]};const code=X.encode(S,2500).code,title=X.hideName(String(S.title||w.title||'').slice(0,16),w.name);
+  list.push({id:S.share||idOf(f.name.length>12&&p.length>3?p.slice(0,4).join():code),title,code});const d=document.createElement('div');d.className='rule';d.append(thumb(S,200,130));const t=document.createElement('span');t.textContent=title||'未命名';d.append(t);$('ls').append(d)}
+ $('msg').textContent=`讀到 ${list.length} 張`+(bad.length?`，讀不到 ${bad.length} 張：${bad.join('、')}`:'。');$('go').disabled=!list.length||!window.GALLERY_API};
+$('go').onclick=async()=>{$('go').disabled=true;let ok=0;const left=[];for(const w of list){$('msg').textContent=`放上去 ${ok+1} / ${list.length}`;try{const r=await(await fetch(GALLERY_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(w)})).json();if(!r.ok)throw 0;ok++}catch(_){left.push(w)}}
+ $('msg').textContent=left.length?`放上 ${ok} 張，還有 ${left.length} 張沒成功，再按一次「放上去」。`:`${ok} 張都放上去了。`;list=left;$('go').disabled=!left.length};
+</script></body></html>

@@ -24,6 +24,29 @@
     D.art(x, w, h, { x: 0, y: 0, s: w / (zoom || S.zoom) }, S, { lw: 1.4 }); return c;
   }
 
+  // 大家的作品：只送作品名稱和圖案，不送班級座號姓名
+  const hideName = X.hideName;
+  const WAIT = 'tessellation-send';
+  const Gallery = {
+    async send(w) { // 先記下來再送，沒送成功的下次打開會補送
+      const q = this.queue().filter((x) => x.id !== w.id); q.push(w); this.queue(q); await this.flush();
+    },
+    queue(q) { try { if (q) localStorage.setItem(WAIT, JSON.stringify(q.slice(-8))); return JSON.parse(localStorage.getItem(WAIT) || '[]'); } catch (_) { return q || []; } },
+    async flush() {
+      if (!root.GALLERY_API) return;
+      for (const w of this.queue()) try { const r = await (await fetch(root.GALLERY_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(w), keepalive: true })).json(); if (r.ok) this.queue(this.queue().filter((x) => x.id !== w.id || x.code !== w.code)); } catch (_) {}
+    },
+    async load() { if (!root.GALLERY_API) return null; try { return (await (await fetch(root.GALLERY_API)).json()).works || []; } catch (_) { return null; } },
+  };
+  function show(list, i) { // 看大圖，可以往前往後翻
+    const box = make('div', 'saveBox'), card = make('div'), cv = make('canvas'), name = make('p', 'bigName'), row = make('div'), prev = make('button', 'btn', '上一張'), no = make('button', 'btn', '關閉'), next = make('button', 'btn main', '下一張');
+    const draw = () => { const w = list[i], d = 2, W = 720, H = 480; cv.width = W * d; cv.height = H * d; const x = cv.getContext('2d'); x.scale(d, d); D.art(x, W, H, { x: 0, y: 0, s: W / w.S.zoom }, w.S, { lw: 2.4 }); name.textContent = w.title; name.append(make('small', '', G.RULES[w.S.rule].name)); };
+    const step = (k) => { i = (i + k + list.length) % list.length; draw(); }, key = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
+    const close = () => { box.remove(); removeEventListener('keydown', key); removeEventListener('hashchange', close); };
+    prev.onclick = () => step(-1); next.onclick = () => step(1); no.onclick = close; box.onclick = (e) => { if (e.target === box) close(); }; addEventListener('keydown', key); addEventListener('hashchange', close);
+    prev.disabled = next.disabled = list.length < 2; row.append(prev, no, next); card.append(cv, name, row); box.append(card); document.body.append(box); draw();
+  }
+
   class Studio {
     constructor(given) {
       this.pen = { c: 13, w: .03, tool: 'pen', stamp: 0 }; this.color = 0; this.hist = []; this.redoList = []; this.who = { cls: '', seat: '', name: '' }; this.shapeTool = 'drag'; this.size = 7.5;
@@ -40,7 +63,7 @@
     load(S) { this.S = JSON.parse(JSON.stringify(S)); delete this.S.name; this.hist = []; this.id = Date.now(); this.sel = null; }
 
     snap() { this.hist.push(JSON.stringify(this.S)); if (this.hist.length > 60) this.hist.shift(); this.btns(); }
-    undo() { const s = this.hist.pop(); if (!s) return; const t = this.S.title; this.S = JSON.parse(s); this.S.title = t; this.sel = null; this.tray(); this.changed(); }
+    undo() { const s = this.hist.pop(); if (!s) return; const { title, share } = this.S; this.S = JSON.parse(s); this.S.title = title; if (share) this.S.share = share; this.sel = null; this.tray(); this.changed(); }
     btns() { el('stUndo').disabled = !this.hist.length || this.n === 5 || this.n === 1; }
     changed() { this.btns(); this.stage.draw(); clearTimeout(this.tm); this.tm = setTimeout(() => this.keep(), 700); }
     keep() { if (!this.S || !this.id || (!this.hist.length && !this.kept)) return; this.kept = true; const l = store.all().filter((w) => w.id !== this.id); l.unshift({ id: this.id, S: this.S }); store.put(l); }
@@ -80,6 +103,15 @@
         const x = make('button', 'del', '刪除'); x.onclick = () => { if (x.dataset.sure) { store.put(store.all().filter((q) => q.id !== w.id)); if (this.id === w.id) { this.id = Date.now(); this.kept = false; this.hist = []; } wrap.remove(); } else { x.dataset.sure = 1; x.textContent = '確定刪除'; setTimeout(() => { delete x.dataset.sure; x.textContent = '刪除'; }, 2500); } };
         wrap.append(b, x); r3.append(wrap);
       });
+      const e = sec('大家的作品'), bar = make('div', 'group'), r4 = make('div', 'rules'); e.classList.add('all'); e.hidden = true; const again = make('button', 'chip', '更新'); bar.append(e.firstChild, again); e.append(bar, r4);
+      again.onclick = async () => { again.disabled = true; if (!await this.everyone(e, r4)) root.toast('現在讀不到作品，等一下再按一次。'); again.disabled = false; }; Gallery.flush().then(() => this.everyone(e, r4));
+    }
+
+    async everyone(sec, row) {
+      const list = await Gallery.load(); if (!list) return false; row.innerHTML = '';
+      const ok = list.map((w) => ({ title: String(w.title || '未命名').slice(0, 16), S: X.decode(String(w.code)) })).filter((w) => w.S);
+      ok.forEach((w, i) => { let pic; try { pic = thumb(w.S, 200, 130); } catch (_) { return; } const b = make('button', 'rule'); b.append(pic); const t = make('span', '', w.title); t.append(make('small', '', G.RULES[w.S.rule].name)); b.append(t); b.onclick = () => show(ok, i); row.append(b); });
+      sec.hidden = !ok.length; return true;
     }
 
     // ---- 工具列 ----
@@ -211,13 +243,14 @@
 
     // ---- 5 收作品 ----
     done() {
-      X.ready();
+      X.ready(); el('stShare').hidden = !root.GALLERY_API;
       const f = { stTitle: ['title', this.S], stCls: ['cls', this.who], stSeat: ['seat', this.who], stName: ['name', this.who] };
       Object.entries(f).forEach(([id, [k, o]]) => { el(id).value = o[k] || ''; el(id).oninput = (e) => { o[k] = e.target.value.trim(); if (k === 'title') { this.kept = true; this.changed(); } }; });
       const name = (t) => [this.who.cls, this.who.seat, this.who.name, this.S.title || '我的鑲嵌畫', t].filter(Boolean).join('_').replace(/[\\/:*?"<>|\s]+/g, '') ;
       const need = () => { const m = [['stCls', '班級'], ['stSeat', '座號'], ['stName', '姓名']].find(([id]) => !el(id).value.trim()); if (m) { root.toast('先填' + m[1] + '。'); el(m[0]).focus(); } return !m; };
       const busy = async (b, fn) => { b.disabled = true; try { await fn(); } catch (_) { root.toast('沒有存成功，再按一次試試。'); } b.disabled = false; };
       el('stCard').onclick = (e) => { if (need()) busy(e.currentTarget, async () => { this.kept = true; this.keep(); const c = await X.card(this.S, this.who); if (!c.whole) root.toast('花紋很多，QR code 只記得形狀和貼紙。要找回全部花紋，請用「打開作品卡」。'); await X.save(c.blob, name() + '.png'); }); };
+      el('stSend').onclick = () => { if (!root.GALLERY_API) return; if (!this.S.share) this.S.share = Array.from({ length: 16 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); this.kept = true; this.keep(); Gallery.send({ id: this.S.share, title: hideName(this.S.title, this.who.name), code: X.encode(this.S, 2500).code }); };
       const mark = () => document.querySelectorAll('#stSize button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === this.size)));
       document.querySelectorAll('#stSize button').forEach((b) => { b.onclick = () => { this.size = +b.dataset.v; mark(); }; }); mark();
       document.querySelectorAll('[data-pdf]').forEach((b) => { b.onclick = () => { const k = b.dataset.pdf, o = { k8: [39, 27, 0, '描線稿8K'], a4: [29.7, 21, 0, '描線稿A4'], one: [21, 29.7, 1, '單片模板'] }[k]; if (o[2] && !need()) return; busy(b, () => X.save(X.pdf([{ S: this.S, w: o[0], h: o[1], unit: this.size, single: o[2], who: this.who }]), name(o[3]) + '.pdf')); }; });

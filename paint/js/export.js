@@ -60,7 +60,7 @@
     x.fillStyle = '#5E7376'; x.font = `50px ${F}`; x.fillText(`${G.RULES[S.rule].name}鑲嵌　從${G.SHAPES[S.shape].name}開始`, m, y + 420);
     const { code, full: whole } = encode(S, 640); drawQR(x, link(code), W - m - 590, y + 15, 590);
     const full = encode(S).code, blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-    return { whole, blob: new Blob([embed(new Uint8Array(await blob.arrayBuffer()), 'tessellation', full + '|' + encodeURIComponent(JSON.stringify({ ...who, title: S.title })))], { type: 'image/png' }) };
+    return { whole, blob: new Blob([embed(new Uint8Array(await blob.arrayBuffer()), 'tessellation', full + '|' + encodeURIComponent(JSON.stringify({ ...who, title: S.title, share: S.share })))], { type: 'image/png' }) };
   }
   // 完整作品也寫在 PNG 裡，直接開原檔時一筆都不會少
   let T = null;
@@ -75,7 +75,7 @@
     return null;
   }
   async function open(file) {
-    const raw = extract(new Uint8Array(await file.arrayBuffer())); if (raw) { const [code, meta] = raw.split('|'), S = decode(code); if (S) { try { const m = JSON.parse(decodeURIComponent(meta)); S.title = String(m.title || '').slice(0, 16); Object.defineProperty(S, 'who', { value: m }); } catch (_) {} return S; } }
+    const raw = extract(new Uint8Array(await file.arrayBuffer())); if (raw) { const [code, meta] = raw.split('|'), S = decode(code); if (S) { try { const m = JSON.parse(decodeURIComponent(meta)); S.title = String(m.title || '').slice(0, 16); if (/^[a-z0-9]{12,24}$/.test(m.share || '')) S.share = m.share; Object.defineProperty(S, 'who', { value: m }); } catch (_) {} return S; } }
     await lib('js/vendor/jsQR.js'); const url = URL.createObjectURL(file), im = new Image();
     try { await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
     const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
@@ -136,5 +136,6 @@
   function down(blob, name) {
     const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
   }
-  root.X = { ready: () => lib('js/vendor/qrcode.js').catch(() => { delete libs['js/vendor/qrcode.js']; }), encode, decode, link, card, open, pdf, save, ZOOM };
+  const hideName = (t, name) => { t = t || ''; const n = (name || '').replace(/\s/g, ''); [n, n.length > 2 ? n.slice(1) : ''].forEach((q) => { if (q.length > 1) t = t.split(q).join('○'.repeat(q.length)); }); return t; };
+  root.X = { hideName, ready: () => lib('js/vendor/qrcode.js').catch(() => { delete libs['js/vendor/qrcode.js']; }), encode, decode, link, card, open, pdf, save, ZOOM };
 })(window);
