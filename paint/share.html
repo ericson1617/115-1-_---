@@ -4,7 +4,7 @@
 <body><div class="sheet"><h1>放上大家的作品</h1><ol><li>選取交回來的作品卡圖片，可以一次選很多張。</li><li>按「放上去」。畫室裡「大家的作品」就會出現這些作品。</li></ol>
 <div class="act"><button type="button" class="btn main" id="pickB">選作品卡</button><button type="button" class="btn" id="go" disabled>放上去</button></div>
 <p id="msg" class="note" aria-live="polite">只會送出作品名稱和圖案，班級、座號、姓名不會送出。</p><div id="ls" class="rules"></div></div><input type="file" id="f" accept="image/*" multiple hidden>
-<script src="js/config.js?v=3"></script><script src="js/geom.js?v=3"></script><script src="js/draw.js?v=3"></script><script src="js/export.js?v=3"></script><script src="js/studio.js?v=3"></script>
+<script src="js/config.js?v=4"></script><script src="js/geom.js?v=3"></script><script src="js/draw.js?v=3"></script><script src="js/export.js?v=3"></script><script src="js/studio.js?v=3"></script>
 <script>
 const $=(i)=>document.getElementById(i);let list=[];
 const idOf=(s)=>{let a=5381,b=52711;for(const c of s){a=(a*33^c.charCodeAt(0))>>>0;b=(b*31^c.charCodeAt(0))>>>0}return 'c'+a.toString(36).padStart(7,'0')+b.toString(36).padStart(7,'0')}; // 同一張卡重選不會重複
